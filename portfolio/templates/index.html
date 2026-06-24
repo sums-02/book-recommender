@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Book Recommender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+        h1 {
+            color: #ffffff;
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .subtitle {
+            color: #a8a8c8;
+            text-align: center;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+        .search-box {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            margin-bottom: 40px;
+        }
+        .search-box form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .search-box input {
+            flex: 1;
+            min-width: 250px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            background: #ffffff;
+            color: #1e1e2f;
+            outline: 2px solid transparent;
+            transition: 0.3s;
+        }
+        .search-box input:focus {
+            outline: 2px solid #6c5ce7;
+        }
+        .search-box button {
+            padding: 16px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: #6c5ce7;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+        }
+        .search-box button:hover {
+            background: #5a4bd1;
+            transform: scale(1.03);
+        }
+        .prompt-label {
+            color: #c8c8e8;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(8px);
+            border-radius: 18px;
+            padding: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: 0.3s;
+            color: #eee;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #6c5ce7;
+        }
+        .card h3 {
+            font-size: 1.4rem;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .card .author {
+            color: #a8a8c8;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        .card .genre {
+            display: inline-block;
+            background: #6c5ce7;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: white;
+            margin-bottom: 12px;
+        }
+        .card .desc {
+            color: #d0d0e8;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        .card .score {
+            font-size: 0.85rem;
+            color: #a8d8a8;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 10px;
+            text-align: right;
+        }
+        .no-books {
+            color: #ccc;
+            text-align: center;
+            font-size: 1.2rem;
+            padding: 40px;
+        }
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        footer a {
+            color: #6c5ce7;
+            text-decoration: none;
+        }
+        .badge {
+            text-align: center;
+            margin: 10px 0 20px;
+        }
+        .badge span {
+            background: #2a2a40;
+            color: #a8a8c8;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            border: 1px solid #444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 AI Book Recommender</h1>
+        <p class="subtitle">Tell me what you feel like reading — genre, mood, or a theme</p>
+        
+        <div class="search-box">
+            <form method="POST">
+                <input type="text" name="prompt" placeholder="e.g. thrilling plot twist, space adventure, romance in Paris" value="{{ prompt if prompt else '' }}" required>
+                <button type="submit">🔍 Find Books</button>
+            </form>
+        </div>
+
+        {% if books is not none %}
+            <div class="prompt-label">
+                ✨ Showing recommendations for: <strong>"{{ prompt }}"</strong>
+            </div>
+            <div class="grid">
+                {% for book in books %}
+                    <div class="card">
+                        <h3>{{ book.title }}</h3>
+                        <div class="author">✍️ {{ book.author }}</div>
+                        <div class="genre">{{ book.genre }}</div>
+                        <div class="desc">{{ book.description[:120] }}{% if book.description|length > 120 %}...{% endif %}</div>
+                        <div class="score">🧠 Match: {{ book.similarity }}%</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif books is not none and books|length == 0 %}
+            <div class="no-books">😕 No books found. Try a different prompt!</div>
+        {% else %}
+            <div class="badge"><span>🔥 40+ handpicked books • AI powered by TF-IDF</span></div>
+            <div style="display: flex; justify-content: center; margin-top: 30px; opacity:0.5;">
+                <div style="background: rgba(255,255,255,0.03); padding: 20px 40px; border-radius: 60px; color: #888; font-size: 0.9rem; text-align:center;">
+                    ⭐ Try: "mystery in a mansion" or "adventure in space" or "coming of age story"
+                </div>
+            </div>
+        {% endif %}
+        
+        <footer>
+            CSIT Section B • Individual Project • Powered by Flask & scikit-learn
+        </footer>
+    </div>
+</body>
+</html>
